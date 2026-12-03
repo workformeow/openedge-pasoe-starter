@@ -1,0 +1,19 @@
+{
+  "name": "openedge-pasoe-starter",
+  "version": "1.0.0",
+  "oeversion": "12.8",
+  "graphicalMode": false,
+  "charset": "UTF-8",
+  "buildPath": [
+    { "type": "source", "path": "src" },
+    { "type": "source", "path": "tests" }
+  ],
+  "dbConnections": [
+    {
+      "name": "app",
+      "connect": "-db app -H localhost -S 20000",
+      "schemaFile": "db/schema.df",
+      "aliases": []
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+# compiled r-code
+*.r
+
+# database files (recreate with db/create-db.*)
+db/data/
+
+# test output
+results/
+*.lg
+protrace.*
+procore*
+
+# IDE / build
+.builder/
+.pct/
+build/

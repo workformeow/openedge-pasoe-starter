@@ -1,0 +1,197 @@
+openapi: 3.0.3
+info:
+  title: OpenEdge PASOE Starter API
+  version: 1.0.0
+  description: |
+    REST API starter on Progress OpenEdge (PASOE WebHandlers).
+    Every response is `{ "message", "timestamp", "data"? , "code"? }`.
+    Todos are stored in the OpenEdge database `app` (table `Todo`).
+servers:
+  - url: http://localhost:8810/web
+    description: Local PASOE instance
+
+tags:
+  - name: Health
+  - name: Todo
+
+paths:
+  /health:
+    get:
+      tags: [Health]
+      summary: Service health
+      responses:
+        '200':
+          description: Service is up
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Envelope'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/Health'
+
+  /todos:
+    get:
+      tags: [Todo]
+      summary: List todos
+      responses:
+        '200':
+          description: Todos retrieved
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Envelope'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/Todo'
+    post:
+      tags: [Todo]
+      summary: Create a todo
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TodoCreate'
+      responses:
+        '201':
+          $ref: '#/components/responses/TodoResponse'
+        '400':
+          $ref: '#/components/responses/Error'
+        '409':
+          $ref: '#/components/responses/Error'
+        '422':
+          $ref: '#/components/responses/Error'
+
+  /todos/{id}:
+    parameters:
+      - $ref: '#/components/parameters/TodoId'
+    get:
+      tags: [Todo]
+      summary: Get a todo
+      responses:
+        '200':
+          $ref: '#/components/responses/TodoResponse'
+        '404':
+          $ref: '#/components/responses/Error'
+        '422':
+          $ref: '#/components/responses/Error'
+    delete:
+      tags: [Todo]
+      summary: Delete a todo
+      responses:
+        '200':
+          description: Todo deleted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Envelope'
+        '404':
+          $ref: '#/components/responses/Error'
+        '422':
+          $ref: '#/components/responses/Error'
+
+  /todos/{id}/toggle:
+    parameters:
+      - $ref: '#/components/parameters/TodoId'
+    patch:
+      tags: [Todo]
+      summary: Flip a todo's done flag
+      responses:
+        '200':
+          $ref: '#/components/responses/TodoResponse'
+        '404':
+          $ref: '#/components/responses/Error'
+        '422':
+          $ref: '#/components/responses/Error'
+
+components:
+  parameters:
+    TodoId:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+
+  schemas:
+    Envelope:
+      type: object
+      required: [message, timestamp]
+      properties:
+        message:
+          type: string
+          example: OK
+        timestamp:
+          type: string
+          format: date-time
+
+    Error:
+      allOf:
+        - $ref: '#/components/schemas/Envelope'
+        - type: object
+          properties:
+            code:
+              type: string
+              description: Machine-readable reason, when there is one
+
+    Health:
+      type: object
+      properties:
+        status:
+          type: string
+          example: ok
+        database:
+          type: boolean
+          description: Whether the agent is connected to the `app` database
+
+    Todo:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+          example: Learn OpenEdge
+        done:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+
+    TodoCreate:
+      type: object
+      required: [title]
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+          example: Learn OpenEdge
+
+  responses:
+    TodoResponse:
+      description: A single todo
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/Envelope'
+              - type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Todo'
+    Error:
+      description: Error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'

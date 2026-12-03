@@ -1,0 +1,34 @@
+### Use with the VS Code "REST Client" extension (or copy into Postman / curl)
+
+@base = http://localhost:8810/web
+@id = paste-an-id-here
+
+### Health
+GET {{base}}/health
+
+### List todos
+GET {{base}}/todos
+
+### Create todo
+POST {{base}}/todos
+Content-Type: application/json
+
+{ "title": "Learn OpenEdge" }
+
+### Get one
+GET {{base}}/todos/{{id}}
+
+### Toggle done
+PATCH {{base}}/todos/{{id}}/toggle
+
+### Delete
+DELETE {{base}}/todos/{{id}}
+
+### Validation error (422)
+POST {{base}}/todos
+Content-Type: application/json
+
+{ "title": "   " }
+
+### Unknown route (404 from NotFoundHandler)
+GET {{base}}/nope

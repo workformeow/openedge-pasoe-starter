@@ -1,0 +1,53 @@
+ADD TABLE "Todo"
+  AREA "Schema Area"
+  LABEL "Todo"
+  DUMP-NAME "todo"
+
+ADD FIELD "TodoId" OF "Todo" AS character
+  FORMAT "x(36)"
+  INITIAL ""
+  LABEL "Todo Id"
+  POSITION 2
+  MAX-WIDTH 72
+  ORDER 10
+  MANDATORY
+
+ADD FIELD "TodoTitle" OF "Todo" AS character
+  FORMAT "x(200)"
+  INITIAL ""
+  LABEL "Title"
+  POSITION 3
+  MAX-WIDTH 400
+  ORDER 20
+
+ADD FIELD "IsDone" OF "Todo" AS logical
+  FORMAT "yes/no"
+  INITIAL "no"
+  LABEL "Done"
+  POSITION 4
+  MAX-WIDTH 1
+  ORDER 30
+
+ADD FIELD "CreatedAt" OF "Todo" AS datetime-tz
+  FORMAT "99/99/9999 HH:MM:SS.SSS+HH:MM"
+  INITIAL ?
+  LABEL "Created At"
+  POSITION 5
+  MAX-WIDTH 12
+  ORDER 40
+
+ADD INDEX "pkTodo" ON "Todo"
+  AREA "Schema Area"
+  UNIQUE
+  PRIMARY
+  INDEX-FIELD "TodoId" ASCENDING
+
+ADD INDEX "ixTodoTitle" ON "Todo"
+  AREA "Schema Area"
+  INDEX-FIELD "TodoTitle" ASCENDING
+
+ADD INDEX "ixCreatedAt" ON "Todo"
+  AREA "Schema Area"
+  INDEX-FIELD "CreatedAt" ASCENDING
+
+.

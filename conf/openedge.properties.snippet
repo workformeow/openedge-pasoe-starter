@@ -1,0 +1,25 @@
+# ---------------------------------------------------------------------------
+#  Merge these entries into  <instance>/conf/openedge.properties
+#  (instance name assumed: oepas1, ABL app: oepas1, webapp: ROOT)
+#
+#  Replace C:/work/openedge-pasoe-starter with where you unzipped this project.
+#  Restart the instance after editing:  pasman stop -I oepas1 / pasman start -I oepas1
+# ---------------------------------------------------------------------------
+
+
+# 1) Agent: connect the database and add src/ to PROPATH
+#    Keep the PROPATH entries that are already there; only PREPEND the src path.
+[AppServer.Agent.oepas1]
+    PROPATH=C:/work/openedge-pasoe-starter/src,${CATALINA_BASE}/webapps/ROOT/WEB-INF/openedge,${CATALINA_BASE}/openedge,${DLC}/tty,${DLC}/tty/netlib/OpenEdge.Net.pl
+    agentStartupParam=-T "${catalina.base}/temp" -db app -H localhost -S 20000
+
+
+# 2) Routes (this is routes.ts)
+#    More specific templates first. URL = http://localhost:8810/web/<path>
+[oepas1.ROOT.WEB]
+    adapterEnabled=1
+    defaultHandler=core.http.NotFoundHandler
+    handler1=features.health.HealthHandler: /health
+    handler2=features.todo.TodoToggleHandler: /todos/{id}/toggle
+    handler3=features.todo.TodoHandler: /todos/{id}
+    handler4=features.todo.TodoHandler: /todos
